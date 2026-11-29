@@ -1,6 +1,6 @@
 export const translations = {
   uz: {
-    brand: 'LOGISTIKA LIVE',
+    brand: 'NEXLOG',
     sections: 'BO‘LIMLAR',
     logout: 'Tizimdan chiqish',
     nav: {
@@ -11,7 +11,7 @@ export const translations = {
       '/locations': 'Hududlar',
       '/history': 'Tarix',
     },
-    dashboardTitle: 'Telegram Kanallar Yuklar Oqimi',
+    dashboardTitle: 'NEXLOG — Telegram Kanallar Yuklar Oqimi',
     searchPlaceholder: 'Davlat, shahar, yuk, tonna, kanal yoki telefon bo‘yicha qidirish...',
     clear: 'Tozalash',
     pauseStream: 'Oqimni to‘xtatish',
@@ -32,7 +32,7 @@ export const translations = {
     driverBadge: 'Haydovchi',
   },
   ru: {
-    brand: 'LOGISTIKA LIVE',
+    brand: 'NEXLOG',
     sections: 'РАЗДЕЛЫ',
     logout: 'Выйти',
     nav: {
@@ -43,7 +43,7 @@ export const translations = {
       '/locations': 'Локации',
       '/history': 'История',
     },
-    dashboardTitle: 'Поток грузов из Telegram-каналов',
+    dashboardTitle: 'NEXLOG — Поток грузов из Telegram-каналов',
     searchPlaceholder: 'Поиск по стране, городу, грузу, каналу или телефону...',
     clear: 'Сбросить',
     pauseStream: 'Остановить поток',
@@ -64,7 +64,7 @@ export const translations = {
     driverBadge: 'Водитель',
   },
   en: {
-    brand: 'LOGISTIKA LIVE',
+    brand: 'NEXLOG',
     sections: 'SECTIONS',
     logout: 'Log out',
     nav: {
@@ -75,7 +75,7 @@ export const translations = {
       '/locations': 'Locations',
       '/history': 'History',
     },
-    dashboardTitle: 'Telegram Channels Cargo Stream',
+    dashboardTitle: 'NEXLOG — Telegram Channels Cargo Stream',
     searchPlaceholder: 'Search by country, city, cargo, channel, or phone...',
     clear: 'Clear',
     pauseStream: 'Pause Stream',
