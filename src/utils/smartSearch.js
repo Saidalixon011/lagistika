@@ -1,3 +1,8 @@
+export const VALID_UZ_OPERATORS = [
+  '90', '91', '93', '94', '95', '97', '98', '99',
+  '88', '87', '77', '71', '55', '50', '33', '20',
+];
+
 export function normalizeText(value) {
   return String(value || '')
     .toLowerCase()
@@ -26,6 +31,7 @@ export function smartSearchCargo(cargo, rawQuery) {
   const haystack = normalizeText(
     [
       cargo.id,
+      cargo.seqNumber,
       cargo.channelName,
       cargo.fromCountry,
       cargo.fromRegion,

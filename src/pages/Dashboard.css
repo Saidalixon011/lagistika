@@ -56,33 +56,11 @@
   border-radius: 8px;
   font-size: clamp(0.84rem, 1.4vw, 0.94rem);
   color: var(--text-dark);
-  background-color: var(--bg-white);
+  background-color: var(--bg-light);
   outline: none;
 }
 
 .dashboard__search-input:focus {
-  border-color: var(--secondary-blue);
-}
-
-.dashboard__filters-row {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
-  gap: 12px;
-}
-
-.dashboard__select {
-  width: 100%;
-  min-width: 0;
-  padding: 9px 12px;
-  border: 1px solid var(--border-color);
-  border-radius: 8px;
-  font-size: clamp(0.82rem, 1.35vw, 0.92rem);
-  color: var(--text-dark);
-  background-color: var(--bg-white);
-  outline: none;
-}
-
-.dashboard__select:focus {
   border-color: var(--secondary-blue);
 }
 

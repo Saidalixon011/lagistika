@@ -1,6 +1,7 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
 import {
+  History,
   LogOut,
   MapPin,
   PackageSearch,
@@ -10,6 +11,7 @@ import {
   X,
 } from 'lucide-react';
 import { routes } from '../route/Route';
+import { getDict } from '../utils/i18n';
 import './Sidebar.css';
 
 const iconMap = {
@@ -18,6 +20,7 @@ const iconMap = {
   '/debtors': <WalletCards size={20} />,
   '/mechanics': <Wrench size={20} />,
   '/locations': <MapPin size={20} />,
+  '/history': <History size={20} />,
 };
 
 export default function Sidebar({
@@ -25,7 +28,10 @@ export default function Sidebar({
   onClose,
   currentUser,
   onRequestLogout,
+  lang = 'uz',
+  historyCount = 0,
 }) {
+  const t = getDict(lang);
   const menuItems = routes.filter((item) => item.showInMenu);
 
   return (
@@ -34,7 +40,7 @@ export default function Sidebar({
       <aside className={`sidebar ${isOpen ? 'open' : ''}`}>
         <div>
           <div className="sidebar-header">
-            <span>BO‘LIMLAR</span>
+            <span>{t.sections}</span>
             <button
               type="button"
               className="close-btn"
@@ -57,7 +63,10 @@ export default function Sidebar({
                 }
               >
                 <span className="sidebar-icon">{iconMap[item.path]}</span>
-                <span>{item.title}</span>
+                <span style={{ flex: 1 }}>{t.nav[item.path] || item.title}</span>
+                {item.path === '/history' && historyCount > 0 && (
+                  <span className="sidebar-badge">{historyCount}</span>
+                )}
               </NavLink>
             ))}
           </nav>
@@ -66,7 +75,10 @@ export default function Sidebar({
         <div className="sidebar-footer">
           {currentUser && (
             <div className="sidebar-user-box">
-              <div className="sidebar-user-name">{currentUser.fullName}</div>
+              <div className="sidebar-user-name">
+                {currentUser.fullName}{' '}
+                {currentUser.role === 'admin' ? `(${t.adminBadge})` : ''}
+              </div>
               <div className="sidebar-user-phone">+998 {currentUser.phone}</div>
             </div>
           )}
@@ -77,7 +89,7 @@ export default function Sidebar({
             onClick={() => onRequestLogout && onRequestLogout()}
           >
             <LogOut size={17} />
-            <span>Tizimdan chiqish</span>
+            <span>{t.logout}</span>
           </button>
         </div>
       </aside>

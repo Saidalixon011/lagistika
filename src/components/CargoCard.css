@@ -15,7 +15,13 @@
   justify-content: space-between;
   gap: 12px;
   min-width: 0;
-  box-shadow: 0 2px 8px rgba(15, 44, 89, 0.04);
+  cursor: pointer;
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+
+.cargo-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--secondary-blue);
 }
 
 .cargo-card__top {
@@ -30,24 +36,24 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 0.76rem;
+  font-size: 0.74rem;
   font-weight: 700;
   color: var(--secondary-blue);
-  background-color: #eff6ff;
+  background-color: var(--bg-light);
   padding: 4px 10px;
   border-radius: 999px;
 }
 
-.cargo-card__time {
-  font-size: 0.76rem;
-  color: var(--text-gray);
-  font-weight: 600;
+.cargo-card__status {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #16a34a;
 }
 
 .cargo-card__route {
-  font-size: clamp(0.95rem, 1.5vw, 1.08rem);
+  font-size: clamp(0.92rem, 1.5vw, 1.05rem);
   font-weight: 800;
-  color: var(--primary-blue);
+  color: var(--text-dark);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -64,7 +70,6 @@
   flex-direction: column;
   gap: 6px;
   font-size: clamp(0.8rem, 1.3vw, 0.88rem);
-  color: var(--text-dark);
 }
 
 .cargo-card__detail {
@@ -87,14 +92,14 @@
 .cargo-card__price {
   font-size: 1rem;
   font-weight: 800;
-  color: var(--primary-blue);
+  color: var(--text-dark);
 }
 
 .cargo-card__phone {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 0.84rem;
+  font-size: 0.82rem;
   font-weight: 700;
   color: var(--secondary-blue);
 }

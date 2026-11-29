@@ -14,6 +14,18 @@
   --text-dark: #0f172a;
   --text-gray: #64748b;
   --border-color: #dbe3ef;
+  --sidebar-width: 245px;
+  --navbar-height: 64px;
+}
+
+:root[data-theme='dark'] {
+  --primary-blue: #09182e;
+  --secondary-blue: #2563eb;
+  --bg-white: #111827;
+  --bg-light: #0b1120;
+  --text-dark: #f8fafc;
+  --text-gray: #94a3b8;
+  --border-color: #1e293b;
 }
 
 html {
@@ -26,6 +38,7 @@ body {
   font-family: 'Inter', system-ui, -apple-system, sans-serif;
   min-width: 280px;
   overflow-x: hidden;
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 a {
@@ -34,22 +47,23 @@ a {
 
 .app-layout {
   display: flex;
-  flex-wrap: wrap;
   min-height: 100vh;
   width: 100%;
   max-width: 100%;
 }
 
 .main-content {
-  flex: 1 1 320px;
+  flex: 1 1 auto;
+  margin-left: var(--sidebar-width);
+  padding-top: var(--navbar-height);
   display: flex;
   flex-direction: column;
   min-width: 0;
-  max-width: 100%;
+  width: calc(100% - var(--sidebar-width));
 }
 
 .page-container {
-  padding: clamp(10px, 2vw, 22px);
+  padding: clamp(12px, 2vw, 22px);
   width: 100%;
   max-width: 100%;
   margin: 0 auto;
@@ -65,7 +79,7 @@ a {
 }
 
 .page-title {
-  color: var(--primary-blue);
+  color: var(--text-dark);
   font-weight: 800;
   font-size: clamp(1.1rem, 2.2vw, 1.65rem);
   word-break: break-word;
@@ -73,7 +87,7 @@ a {
 
 .btn-primary {
   background-color: var(--secondary-blue);
-  color: var(--bg-white);
+  color: #ffffff;
   border: none;
   padding: 10px 14px;
   border-radius: 8px;
@@ -88,12 +102,12 @@ a {
 }
 
 .btn-primary:hover {
-  background-color: var(--primary-blue);
+  opacity: 0.92;
 }
 
 .btn-outline {
   background-color: var(--bg-white);
-  color: var(--primary-blue);
+  color: var(--text-dark);
   border: 1px solid var(--border-color);
   padding: 10px 14px;
   border-radius: 8px;
@@ -109,7 +123,7 @@ a {
 
 .btn-danger {
   background-color: #dc2626;
-  color: var(--bg-white);
+  color: #ffffff;
   border: none;
   padding: 10px 16px;
   border-radius: 8px;
@@ -125,7 +139,7 @@ a {
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  background-color: rgba(15, 44, 89, 0.7);
+  background-color: rgba(9, 24, 46, 0.72);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -136,20 +150,46 @@ a {
 
 .modal-card {
   width: 100%;
-  max-width: min(440px, 95vw);
+  max-width: min(460px, 95vw);
   background-color: var(--bg-white);
+  color: var(--text-dark);
   border-radius: 14px;
   border-top: 4px solid var(--secondary-blue);
   padding: clamp(14px, 3vw, 24px);
-  box-shadow: 0 20px 45px rgba(15, 44, 89, 0.25);
+  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.25);
   max-height: 92vh;
   overflow-y: auto;
+}
+
+.role-switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 16px;
+  background-color: var(--bg-light);
+  padding: 4px;
+  border-radius: 10px;
+}
+
+.role-switch__btn {
+  padding: 8px 12px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-gray);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.role-switch__btn--active {
+  background-color: var(--secondary-blue);
+  color: #ffffff;
 }
 
 .modal-card__title {
   font-size: clamp(1.05rem, 2vw, 1.25rem);
   font-weight: 800;
-  color: var(--primary-blue);
+  color: var(--text-dark);
   margin-bottom: 6px;
 }
 
@@ -172,7 +212,7 @@ a {
   gap: 6px;
   font-size: clamp(0.8rem, 1.4vw, 0.88rem);
   font-weight: 700;
-  color: var(--primary-blue);
+  color: var(--text-dark);
 }
 
 .modal-card__input {
@@ -182,6 +222,7 @@ a {
   border-radius: 8px;
   font-size: clamp(0.85rem, 1.5vw, 0.95rem);
   color: var(--text-dark);
+  background-color: var(--bg-light);
   outline: none;
 }
 
@@ -206,7 +247,7 @@ a {
   border: 1px solid var(--border-color);
   border-radius: 8px;
   overflow: hidden;
-  background-color: var(--bg-white);
+  background-color: var(--bg-light);
 }
 
 .modal-card__phone-wrap--error {
@@ -214,8 +255,8 @@ a {
 }
 
 .modal-card__prefix {
-  background-color: var(--bg-light);
-  color: var(--primary-blue);
+  background-color: var(--bg-white);
+  color: var(--text-dark);
   font-weight: 800;
   padding: 10px 12px;
   border-right: 1px solid var(--border-color);
@@ -228,7 +269,78 @@ a {
   border: none;
   padding: 10px 12px;
   font-size: clamp(0.85rem, 1.5vw, 0.95rem);
+  color: var(--text-dark);
+  background-color: transparent;
   outline: none;
+}
+
+.admin-secret-hint {
+  margin-top: 6px;
+  font-size: 0.76rem;
+  color: var(--text-gray);
+  text-align: center;
+}
+
+.cargo-chat-modal {
+  max-width: min(520px, 95vw);
+}
+
+.cargo-chat-modal__top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.chat-status-pill {
+  background-color: #dbeafe;
+  color: #1d4ed8;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.cargo-chat-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 240px;
+  overflow-y: auto;
+  padding: 10px;
+  border-radius: 10px;
+  background-color: var(--bg-light);
+  border: 1px solid var(--border-color);
+  margin-bottom: 12px;
+}
+
+.cargo-chat-msg {
+  background-color: var(--bg-white);
+  border: 1px solid var(--border-color);
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  color: var(--text-dark);
+}
+
+.cargo-chat-msg--me {
+  align-self: flex-end;
+  background-color: #dbeafe;
+  color: #0f172a;
+}
+
+.cargo-chat-msg__time {
+  display: block;
+  font-size: 0.7rem;
+  color: var(--text-gray);
+  margin-top: 3px;
+}
+
+.cargo-chat-form {
+  display: flex;
+  gap: 8px;
 }
 
 .modal-card__actions {
@@ -236,32 +348,18 @@ a {
   align-items: center;
   justify-content: flex-end;
   gap: 10px;
-  margin-top: 18px;
+  margin-top: 16px;
 }
 
-@media (min-width: 1600px) {
-  html {
-    font-size: 18px;
-  }
-}
-
-@media (max-width: 1599px) and (min-width: 1024px) {
-  html {
-    font-size: 16px;
-  }
-}
-
-@media (max-width: 1023px) and (min-width: 768px) {
-  html {
-    font-size: 15px;
+@media (max-width: 1023px) {
+  .main-content {
+    margin-left: 0;
+    width: 100%;
   }
 }
 
 @media (max-width: 767px) {
   html {
     font-size: 14px;
-  }
-  .app-layout {
-    flex-direction: column;
   }
 }

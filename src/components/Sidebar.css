@@ -6,28 +6,28 @@
 }
 
 .sidebar {
-  width: 245px;
-  min-width: 220px;
-  max-width: 100%;
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: var(--sidebar-width);
   background-color: var(--bg-white);
   border-right: 1px solid var(--border-color);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  min-height: 100vh;
-  position: sticky;
-  top: 0;
-  z-index: 40;
+  overflow-y: auto;
+  z-index: 50;
 }
 
 .sidebar-header {
-  height: 64px;
+  height: var(--navbar-height);
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: 0 18px;
   background-color: var(--primary-blue);
-  color: var(--bg-white);
+  color: #ffffff;
   font-weight: 800;
   letter-spacing: 0.6px;
 }
@@ -36,7 +36,7 @@
   display: none;
   background: transparent;
   border: none;
-  color: var(--bg-white);
+  color: #ffffff;
   cursor: pointer;
 }
 
@@ -56,7 +56,6 @@
   color: var(--text-dark);
   font-weight: 600;
   font-size: 0.94rem;
-  text-decoration: none;
 }
 
 .sidebar-link:hover {
@@ -65,14 +64,23 @@
 }
 
 .sidebar-link.active {
-  background-color: var(--primary-blue);
-  color: var(--bg-white);
+  background-color: var(--secondary-blue);
+  color: #ffffff;
 }
 
 .sidebar-icon {
   display: flex;
   align-items: center;
   flex-shrink: 0;
+}
+
+.sidebar-badge {
+  background-color: #22c55e;
+  color: #ffffff;
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 999px;
 }
 
 .sidebar-footer {
@@ -92,7 +100,7 @@
 .sidebar-user-name {
   font-size: 0.88rem;
   font-weight: 800;
-  color: var(--primary-blue);
+  color: var(--text-dark);
 }
 
 .sidebar-user-phone {
@@ -119,8 +127,7 @@
 
 .logout-btn:hover {
   background-color: #dc2626;
-  color: var(--bg-white);
-  border-color: #dc2626;
+  color: #ffffff;
 }
 
 .sidebar-overlay {
@@ -129,12 +136,9 @@
 
 @media (max-width: 1023px) {
   .sidebar {
-    position: fixed;
     left: -260px;
-    top: 0;
-    bottom: 0;
     transition: left 0.22s ease;
-    z-index: 55;
+    z-index: 65;
   }
 
   .sidebar.open {
@@ -149,7 +153,7 @@
     display: block;
     position: fixed;
     inset: 0;
-    background-color: rgba(15, 44, 89, 0.45);
-    z-index: 50;
+    background-color: rgba(9, 24, 46, 0.5);
+    z-index: 60;
   }
 }

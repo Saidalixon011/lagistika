@@ -4,6 +4,7 @@ import Drivers from '../pages/Drivers';
 import Debtors from '../pages/Debtors';
 import Mechanics from '../pages/Mechanics';
 import Locations from '../pages/Locations';
+import History from '../pages/History';
 import Profile from '../pages/Profile';
 
 export const routes = [
@@ -41,6 +42,13 @@ export const routes = [
     title: 'Hududlar',
     showInMenu: true,
     element: <Locations />,
+  },
+  {
+    id: 'history',
+    path: '/history',
+    title: 'Tarix',
+    showInMenu: true,
+    element: <History />,
   },
   {
     id: 'profile',

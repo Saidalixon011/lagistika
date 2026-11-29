@@ -2,14 +2,43 @@ import React, { useState } from 'react';
 import {
   ArrowLeft,
   Bell,
+  Check,
   ExternalLink,
+  Globe,
   Menu,
+  Moon,
   Radio,
   Send,
+  Sun,
   Truck,
   X,
 } from 'lucide-react';
+import { getDict } from '../utils/i18n';
 import './Navbar.css';
+
+const LANG_OPTIONS = [
+  {
+    code: 'uz',
+    label: 'O‘zbekcha',
+    short: 'UZ',
+    accent: '#0284c7',
+    bgSoft: 'rgba(2, 132, 199, 0.14)',
+  },
+  {
+    code: 'ru',
+    label: 'Русский',
+    short: 'RU',
+    accent: '#dc2626',
+    bgSoft: 'rgba(220, 38, 38, 0.14)',
+  },
+  {
+    code: 'en',
+    label: 'English',
+    short: 'EN',
+    accent: '#16a34a',
+    bgSoft: 'rgba(22, 163, 74, 0.14)',
+  },
+];
 
 export default function Navbar({
   onToggleSidebar,
@@ -22,13 +51,23 @@ export default function Navbar({
   onPushChannelMessage,
   isLiveStreamActive = true,
   onToggleLiveStream,
+  totalGeneratedCount = 0,
+  theme = 'light',
+  onToggleTheme,
+  lang = 'uz',
+  onChangeLang,
 }) {
+  const t = getDict(lang);
   const [openedId, setOpenedId] = useState(null);
   const [draft, setDraft] = useState('');
+  const [isLangModalOpen, setIsLangModalOpen] = useState(false);
+
+  const activeLangOption =
+    LANG_OPTIONS.find((item) => item.code === lang) || LANG_OPTIONS[0];
 
   const openedChannel = channels.find((c) => c.id === openedId) || null;
   const channelMessages = openedChannel
-    ? cargos.filter((c) => c.channelId === openedChannel.id)
+    ? cargos.filter((c) => c.channelId === openedChannel.id).slice(0, 20)
     : [];
 
   const handleClose = () => {
@@ -39,8 +78,13 @@ export default function Navbar({
   const handleSend = (e) => {
     e.preventDefault();
     if (!openedChannel || !draft.trim()) return;
-    onPushChannelMessage(openedChannel.id, draft, false);
+    onPushChannelMessage(openedChannel.id, draft);
     setDraft('');
+  };
+
+  const handleSelectLanguage = (code) => {
+    if (onChangeLang) onChangeLang(code);
+    setIsLangModalOpen(false);
   };
 
   return (
@@ -57,11 +101,39 @@ export default function Navbar({
           </button>
           <div className="brand-badge">
             <Truck size={22} className="brand-icon" />
-            <span className="brand-title">LAGIMAX</span>
+            <span className="brand-title">{t.brand}</span>
           </div>
         </div>
 
         <div className="navbar-right">
+          <button
+            type="button"
+            className="lang-trigger-btn"
+            style={{
+              borderColor: activeLangOption.accent,
+              backgroundColor: activeLangOption.bgSoft,
+            }}
+            onClick={() => setIsLangModalOpen(true)}
+            aria-label="Tilni tanlash"
+          >
+            <Globe size={16} style={{ color: activeLangOption.accent }} />
+            <span
+              className="lang-chip"
+              style={{ backgroundColor: activeLangOption.accent }}
+            >
+              {activeLangOption.short}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            className="theme-btn"
+            onClick={() => onToggleTheme && onToggleTheme()}
+            aria-label="Oq / Qora rejim"
+          >
+            {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
+          </button>
+
           <button
             type="button"
             className="notif-btn"
@@ -75,6 +147,72 @@ export default function Navbar({
           </button>
         </div>
       </header>
+
+      {isLangModalOpen && (
+        <div
+          className="lang-modal-backdrop"
+          onClick={() => setIsLangModalOpen(false)}
+        >
+          <div
+            className="lang-modal-card"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="lang-modal__header">
+              <div className="lang-modal__title-wrap">
+                <Globe size={20} className="lang-modal__icon" />
+                <h3 className="lang-modal__title">Til / Язык / Language</h3>
+              </div>
+              <button
+                type="button"
+                className="lang-modal__close"
+                onClick={() => setIsLangModalOpen(false)}
+                aria-label="Yopish"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            <div className="lang-modal__list">
+              {LANG_OPTIONS.map((item) => {
+                const isSelected = lang === item.code;
+                return (
+                  <button
+                    key={item.code}
+                    type="button"
+                    className={`lang-option-item ${
+                      isSelected ? 'lang-option-item--active' : ''
+                    }`}
+                    style={{
+                      borderColor: isSelected ? item.accent : 'var(--border-color)',
+                      backgroundColor: isSelected ? item.bgSoft : 'var(--bg-light)',
+                    }}
+                    onClick={() => handleSelectLanguage(item.code)}
+                  >
+                    <div className="lang-option-left">
+                      <span
+                        className="lang-option-badge"
+                        style={{ backgroundColor: item.accent }}
+                      >
+                        {item.short}
+                      </span>
+                      <span className="lang-option-label">{item.label}</span>
+                    </div>
+
+                    {isSelected && (
+                      <span
+                        className="lang-option-check"
+                        style={{ backgroundColor: item.accent }}
+                      >
+                        <Check size={14} />
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      )}
 
       {isChannelDrawerOpen && (
         <div className="channel-drawer-backdrop" onClick={handleClose}>
@@ -98,7 +236,7 @@ export default function Navbar({
                   <h2 className="channel-drawer__title">
                     {openedChannel
                       ? openedChannel.name
-                      : `Telegram Kanallar (${channels.length})`}
+                      : `Telegram (${channels.length}) • ${totalGeneratedCount}`}
                   </h2>
                 </div>
 
@@ -118,10 +256,8 @@ export default function Navbar({
                     const list = cargos.filter((c) => c.channelId === ch.id);
                     const latest = list[0];
                     const preview = latest
-                      ? `${latest.fromCountry} (${latest.fromRegion}) → ${latest.toCountry} (${latest.toRegion}) • ${latest.cargoType}`
+                      ? `${latest.fromCountry} (${latest.fromCity}) → ${latest.toCountry} (${latest.toCity}) • ${latest.cargoType}`
                       : ch.lastMessage;
-                    const badgeCount =
-                      list.length > 0 ? list.length : ch.unreadCount;
 
                     return (
                       <div
@@ -140,7 +276,7 @@ export default function Navbar({
                           <div className="tg-chat-bottom">
                             <span className="tg-chat-preview">{preview}</span>
                             <span className="tg-unread-badge">
-                              {badgeCount}
+                              {list.length}
                             </span>
                           </div>
                         </div>
@@ -164,40 +300,30 @@ export default function Navbar({
                       type="button"
                       className="btn-primary"
                       style={{ padding: '5px 10px', fontSize: '0.76rem' }}
-                      onClick={() =>
-                        onPushChannelMessage(openedChannel.id, null, false)
-                      }
+                      onClick={() => onPushChannelMessage(openedChannel.id, null)}
                     >
                       <Radio size={14} />
-                      <span>Xabar tushirish</span>
+                      <span>{t.fetchNow}</span>
                     </button>
                   </div>
 
-                  {channelMessages.length === 0 ? (
-                    <div className="tg-msg-bubble">
-                      <span className="tg-msg-text">
-                        {openedChannel.lastMessage}
-                      </span>
-                    </div>
-                  ) : (
-                    channelMessages.map((msg) => (
-                      <div key={msg.id} className="tg-msg-bubble">
-                        <div className="tg-msg-route">
-                          {msg.fromCountry} ({msg.fromRegion}) → {msg.toCountry} (
-                          {msg.toRegion})
-                        </div>
-                        <div className="tg-msg-text">
-                          {msg.rawText || `${msg.cargoType} • ${msg.weight}`}
-                        </div>
-                        <div className="tg-msg-meta">
-                          <span>
-                            {msg.price} • {msg.phone}
-                          </span>
-                          <span>{msg.timeAgo}</span>
-                        </div>
+                  {channelMessages.map((msg) => (
+                    <div key={msg.id} className="tg-msg-bubble">
+                      <div className="tg-msg-route">
+                        #{msg.seqNumber} • {msg.fromCountry} ({msg.fromCity}) →{' '}
+                        {msg.toCountry} ({msg.toCity})
                       </div>
-                    ))
-                  )}
+                      <div className="tg-msg-text">
+                        {msg.cargoType} • {msg.weight} • {msg.transportType}
+                      </div>
+                      <div className="tg-msg-meta">
+                        <span>
+                          {msg.price} • {msg.phone}
+                        </span>
+                        <span>{msg.timeAgo}</span>
+                      </div>
+                    </div>
+                  ))}
                 </div>
               )}
             </div>
@@ -220,15 +346,11 @@ export default function Navbar({
                 <button
                   type="button"
                   className="btn-primary"
-                  onClick={() =>
-                    onToggleLiveStream && onToggleLiveStream()
-                  }
+                  onClick={() => onToggleLiveStream && onToggleLiveStream()}
                 >
                   <Radio size={17} />
                   <span>
-                    {isLiveStreamActive
-                      ? '1s Jonli oqim faol (To‘xtatish)'
-                      : '1s Jonli oqimni yoqish'}
+                    {isLiveStreamActive ? t.pauseStream : t.resumeStream}
                   </span>
                 </button>
               )}
