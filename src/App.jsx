@@ -27,10 +27,6 @@ function AppShell() {
     setDeleteCandidate,
     isLiveStreamActive,
     onToggleLiveStream,
-    selectedCargo,
-    setSelectedCargoId,
-    chatInput,
-    setChatInput,
     currentUser,
     drivers,
     setDrivers,
@@ -52,8 +48,13 @@ function AppShell() {
     handleLoginSubmit,
     handleConfirmLogout,
     handleConfirmDeleteDriver,
-    handleSendChatMessage,
-    handleCloseCargoToHistory,
+    handleSelectCargoToHistory,
+    handleCallInHistory,
+    handleFinishCargoInHistory,
+    handleDeleteStreamCargo,
+    handleDeleteHistoryItem,
+    handleStopHistoryItem,
+    handleFilterResetStream,
     onPushChannelMessage,
     onRequestDeleteDriver,
   } = useApp();
@@ -238,79 +239,6 @@ function AppShell() {
         </div>
       )}
 
-      {selectedCargo && (
-        <div
-          className="modal-backdrop"
-          onClick={() => setSelectedCargoId(null)}
-        >
-          <div
-            className="modal-card cargo-chat-modal"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="cargo-chat-modal__top">
-              <div>
-                <h2 className="modal-card__title">
-                  {selectedCargo.fromCountry} ({selectedCargo.fromCity}) →{' '}
-                  {selectedCargo.toCountry} ({selectedCargo.toCity})
-                </h2>
-                <p className="modal-card__subtitle" style={{ marginBottom: 0 }}>
-                  {selectedCargo.channelName} • {selectedCargo.phone}
-                </p>
-              </div>
-              <span className="chat-status-pill">
-                {selectedCargo.status === 'Gaplashmoqda'
-                  ? t.talking
-                  : t.connected}
-              </span>
-            </div>
-
-            <div className="cargo-chat-box">
-              {(selectedCargo.messages || []).map((msg) => (
-                <div
-                  key={msg.id}
-                  className={`cargo-chat-msg ${
-                    msg.sender === 'user' ? 'cargo-chat-msg--me' : ''
-                  }`}
-                >
-                  <div>{msg.text}</div>
-                  <span className="cargo-chat-msg__time">{msg.time}</span>
-                </div>
-              ))}
-            </div>
-
-            <form className="cargo-chat-form" onSubmit={handleSendChatMessage}>
-              <input
-                type="text"
-                className="modal-card__input"
-                placeholder={t.chatPlaceholder}
-                value={chatInput}
-                onChange={(e) => setChatInput(e.target.value)}
-              />
-              <button type="submit" className="btn-primary">
-                {t.send}
-              </button>
-            </form>
-
-            <div className="modal-card__actions">
-              <button
-                type="button"
-                className="btn-outline"
-                onClick={() => setSelectedCargoId(null)}
-              >
-                {t.close}
-              </button>
-              <button
-                type="button"
-                className="btn-danger"
-                onClick={() => handleCloseCargoToHistory(selectedCargo)}
-              >
-                {t.closeCargo}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
       {isLogoutModalOpen && (
         <div
           className="modal-backdrop"
@@ -418,10 +346,13 @@ function AppShell() {
                     lang,
                     theme,
                     totalGeneratedCount,
-                    onSelectCargo: (cargo) => {
-                      setSelectedCargoId(cargo.id);
-                      setChatInput('');
-                    },
+                    onSelectCargo: handleSelectCargoToHistory,
+                    onCallCargo: handleCallInHistory,
+                    onFinishCargo: handleFinishCargoInHistory,
+                    onDeleteStreamCargo: handleDeleteStreamCargo,
+                    onDeleteHistoryItem: handleDeleteHistoryItem,
+                    onStopHistoryItem: handleStopHistoryItem,
+                    onFilterResetStream: handleFilterResetStream,
                     onPushChannelMessage,
                     onRequestDeleteDriver,
                     isLiveStreamActive,

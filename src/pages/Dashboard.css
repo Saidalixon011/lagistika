@@ -20,13 +20,13 @@
   padding: clamp(12px, 2vw, 18px);
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
 }
 
 .dashboard__search-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: 10px;
   align-items: center;
 }
 
@@ -62,6 +62,25 @@
 
 .dashboard__search-input:focus {
   border-color: var(--secondary-blue);
+}
+
+.dashboard__filter-btn {
+  background-color: var(--secondary-blue);
+  color: #ffffff;
+  border: none;
+  padding: 10px 15px;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: clamp(0.8rem, 1.4vw, 0.92rem);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex-shrink: 0;
+}
+
+.dashboard__filter-btn:hover {
+  opacity: 0.92;
 }
 
 .dashboard__hint {

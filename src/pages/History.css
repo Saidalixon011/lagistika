@@ -13,18 +13,86 @@
   max-width: 100%;
 }
 
+.history-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.history-stat-card {
+  background-color: var(--bg-white);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 14px 18px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 220px;
+}
+
+.history-stat-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.history-stat-icon--green {
+  background-color: #dcfce7;
+  color: #15803d;
+}
+
+.history-stat-label {
+  display: block;
+  font-size: 0.78rem;
+  color: var(--text-gray);
+}
+
+.history-stat-value {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--text-dark);
+}
+
+.history-search-bar {
+  position: relative;
+  background-color: var(--bg-white);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+}
+
+.history-search-icon {
+  color: var(--text-gray);
+  margin-right: 10px;
+  flex-shrink: 0;
+}
+
+.history-search-input {
+  width: 100%;
+  border: none;
+  background: transparent;
+  color: var(--text-dark);
+  font-size: 0.92rem;
+  outline: none;
+}
+
 .history-empty {
   background-color: var(--bg-white);
   border: 1px solid var(--border-color);
   border-radius: 12px;
-  padding: 32px 16px;
+  padding: 36px 16px;
   text-align: center;
   color: var(--text-gray);
 }
 
 .history-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
   gap: 16px;
 }
 
@@ -46,19 +114,69 @@
   flex-wrap: wrap;
 }
 
+.history-card__top-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.history-card__icon-btn {
+  background-color: var(--bg-light);
+  color: var(--text-dark);
+  border: 1px solid var(--border-color);
+  border-radius: 7px;
+  width: 30px;
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.history-card__icon-btn:hover {
+  border-color: var(--secondary-blue);
+}
+
+.history-card__icon-btn--delete {
+  color: #dc2626;
+}
+
+.history-card__icon-btn--delete:hover {
+  background-color: #fee2e2;
+  border-color: #dc2626;
+}
+
 .history-card__badge {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  background-color: #dcfce7;
-  color: #15803d;
+  background-color: #fef3c7;
+  color: #b45309;
   padding: 4px 10px;
   border-radius: 999px;
   font-size: 0.76rem;
   font-weight: 700;
 }
 
+.history-card__badge--contact {
+  background-color: #dbeafe;
+  color: #1d4ed8;
+}
+
+.history-card__badge--closed {
+  background-color: #dcfce7;
+  color: #15803d;
+}
+
+.history-card__badge--stopped {
+  background-color: #fee2e2;
+  color: #b91c1c;
+}
+
 .history-card__date {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   font-size: 0.74rem;
   color: var(--text-gray);
 }
@@ -69,16 +187,61 @@
   color: var(--text-dark);
 }
 
+.history-card__cargo {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--text-dark);
+}
+
 .history-card__meta {
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 6px;
   font-size: 0.82rem;
   color: var(--text-gray);
 }
 
+.history-card__meta span,
+.history-card__phone-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.history-card__phone-link {
+  color: #16a34a;
+  font-weight: 700;
+}
+
+.history-card__bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-color);
+}
+
 .history-card__price {
-  font-size: 0.96rem;
+  font-size: 1rem;
   font-weight: 800;
   color: var(--secondary-blue);
+}
+
+.history-card__close-btn {
+  background-color: #16a34a;
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  padding: 7px 12px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.history-card__close-btn:hover {
+  opacity: 0.92;
 }

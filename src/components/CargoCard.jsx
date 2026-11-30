@@ -1,12 +1,13 @@
 import React from 'react';
-import { MapPin, Phone, Radio, Truck } from 'lucide-react';
+import { MapPin, PhoneCall, Radio, Trash2, Truck } from 'lucide-react';
 import './CargoCard.css';
 
-export default function CargoCard({ cargo, onSelectCargo, talkingLabel }) {
-  const displayStatus =
-    cargo.status === 'Gaplashmoqda' && talkingLabel
-      ? talkingLabel
-      : cargo.status;
+export default function CargoCard({
+  cargo,
+  onSelectCargo,
+  onDeleteStreamCargo,
+}) {
+  if (!cargo) return null;
 
   return (
     <article
@@ -18,7 +19,23 @@ export default function CargoCard({ cargo, onSelectCargo, talkingLabel }) {
           <Radio size={13} />
           <span>{cargo.channelName}</span>
         </span>
-        <span className="cargo-card__status">{displayStatus}</span>
+
+        <div className="cargo-card__top-right">
+          <span className="cargo-card__status">{cargo.status}</span>
+          {onDeleteStreamCargo && (
+            <button
+              type="button"
+              className="cargo-card__delete-btn"
+              title="O‘chirish"
+              onClick={(e) => {
+                e.stopPropagation();
+                onDeleteStreamCargo(cargo.id);
+              }}
+            >
+              <Trash2 size={14} />
+            </button>
+          )}
+        </div>
       </div>
 
       <div className="cargo-card__route">
@@ -47,7 +64,7 @@ export default function CargoCard({ cargo, onSelectCargo, talkingLabel }) {
       <div className="cargo-card__bottom">
         <span className="cargo-card__price">{cargo.price}</span>
         <span className="cargo-card__phone">
-          <Phone size={14} />
+          <PhoneCall size={14} />
           <span>{cargo.phone}</span>
         </span>
       </div>

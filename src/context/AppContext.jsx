@@ -2,7 +2,6 @@ import React, { createContext, useContext, useEffect, useRef, useState } from 'r
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import {
-  buildInitialTelegramCargos,
   driversData as initialDriversData,
   generateUniqueTelegramCargo,
   telegramChannels,
@@ -13,15 +12,16 @@ import { getDict } from '../utils/i18n';
 const AppContext = createContext(null);
 
 const STORAGE_KEYS = {
-  USER: 'logistika_permanent_user',
-  DRIVERS: 'logistika_permanent_drivers',
-  HISTORY: 'logistika_permanent_history',
-  SEQ: 'logistika_permanent_seq',
-  THEME: 'logistika_permanent_theme',
-  LANG: 'logistika_permanent_lang',
+  USER: 'nexlog_permanent_user',
+  DRIVERS: 'nexlog_permanent_drivers',
+  CARGOS: 'nexlog_permanent_cargos',
+  SEQ: 'nexlog_permanent_seq',
+  HISTORY: 'nexlog_permanent_history',
+  THEME: 'nexlog_permanent_theme',
+  LANG: 'nexlog_permanent_lang',
 };
 
-const MAX_STREAM_CARGOS = 12000;
+const MAX_STREAM_CARGOS = 2000;
 
 function readStorage(key, fallback) {
   try {
@@ -86,7 +86,8 @@ function validateDriverLogin(rawName, rawPhone) {
 
 export function AppProvider({ children }) {
   const navigate = useNavigate();
-  const initialSeq = Number(readStorage(STORAGE_KEYS.SEQ, 24)) || 24;
+
+  const initialSeq = Number(readStorage(STORAGE_KEYS.SEQ, 0)) || 0;
   const seqRef = useRef(initialSeq);
   const [totalGeneratedCount, setTotalGeneratedCount] = useState(initialSeq);
 
@@ -104,21 +105,24 @@ export function AppProvider({ children }) {
   const [deleteCandidate, setDeleteCandidate] = useState(null);
   const [isLiveStreamActive, setIsLiveStreamActive] = useState(true);
 
-  const [selectedCargoId, setSelectedCargoId] = useState(null);
-  const [chatInput, setChatInput] = useState('');
-
   const [currentUser, setCurrentUser] = useState(() =>
     readStorage(STORAGE_KEYS.USER, null)
   );
   const [drivers, setDrivers] = useState(() =>
     readStorage(STORAGE_KEYS.DRIVERS, initialDriversData)
   );
-  const [cargos, setCargos] = useState(() =>
-    buildInitialTelegramCargos(Math.min(initialSeq, 24))
-  );
   const [closedCargos, setClosedCargos] = useState(() =>
     readStorage(STORAGE_KEYS.HISTORY, [])
   );
+
+  const [cargos, setCargos] = useState(() => {
+    const savedCargos = readStorage(STORAGE_KEYS.CARGOS, []);
+    const savedHistory = readStorage(STORAGE_KEYS.HISTORY, []);
+    const historyIds = new Set(savedHistory.map((h) => String(h.id)));
+    return Array.isArray(savedCargos)
+      ? savedCargos.filter((c) => !historyIds.has(String(c.id)))
+      : [];
+  });
 
   const [loginRole, setLoginRole] = useState('driver');
   const [loginName, setLoginName] = useState('');
@@ -127,6 +131,12 @@ export function AppProvider({ children }) {
   const [loginError, setLoginError] = useState({ field: '', message: '' });
 
   const t = getDict(lang);
+
+  const closedCargosRef = useRef(closedCargos);
+  useEffect(() => {
+    closedCargosRef.current = closedCargos;
+    writeStorage(STORAGE_KEYS.HISTORY, closedCargos);
+  }, [closedCargos]);
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
@@ -142,8 +152,8 @@ export function AppProvider({ children }) {
   }, [drivers]);
 
   useEffect(() => {
-    writeStorage(STORAGE_KEYS.HISTORY, closedCargos);
-  }, [closedCargos]);
+    writeStorage(STORAGE_KEYS.CARGOS, cargos);
+  }, [cargos]);
 
   useEffect(() => {
     if (currentUser) {
@@ -154,56 +164,58 @@ export function AppProvider({ children }) {
   }, [currentUser]);
 
   const appendUniqueStreamCargo = (preferredChannelId = null, customText = null) => {
+    if (seqRef.current >= MAX_STREAM_CARGOS) return;
+
     seqRef.current += 1;
     const nextSeq = seqRef.current;
     setTotalGeneratedCount(nextSeq);
     writeStorage(STORAGE_KEYS.SEQ, nextSeq);
 
-    const baseItem = generateUniqueTelegramCargo(nextSeq);
-    const targetChannel =
-      telegramChannels.find((c) => c.id === preferredChannelId) ||
-      telegramChannels.find((c) => c.id === baseItem.channelId) ||
-      telegramChannels[0];
+    const baseItem = generateUniqueTelegramCargo(nextSeq, preferredChannelId);
+    const trimmedCustom = customText && customText.trim() ? customText.trim() : '';
+    const cargoId = `tg-cargo-${nextSeq}`;
 
     const finalCargo = {
       ...baseItem,
-      channelId: targetChannel.id,
-      channelName: targetChannel.name,
-      channelUrl: targetChannel.url,
-      cargoType:
-        customText && customText.trim()
-          ? customText.trim()
-          : baseItem.cargoType,
-      messages: [
-        {
-          id: `msg-${nextSeq}-${Date.now()}`,
-          sender: 'owner',
-          text:
-            customText && customText.trim()
-              ? customText.trim()
-              : baseItem.messages[0].text,
-          time: 'Hozir',
-        },
-      ],
+      id: cargoId,
+      cargoType: trimmedCustom || baseItem.cargoType,
     };
 
     setCargos((prev) => {
-      const updated = [finalCargo, ...prev];
-      return updated.length > 500 ? updated.slice(0, 500) : updated;
+      const historyIds = new Set(
+        closedCargosRef.current.map((h) => String(h.id))
+      );
+      if (historyIds.has(String(cargoId))) return prev;
+      const nextList = [finalCargo, ...prev];
+      writeStorage(STORAGE_KEYS.CARGOS, nextList);
+      return nextList;
     });
   };
+
+  const pushCargoRef = useRef(appendUniqueStreamCargo);
+  pushCargoRef.current = appendUniqueStreamCargo;
 
   useEffect(() => {
     if (!currentUser || !isLiveStreamActive) return;
 
     const interval = setInterval(() => {
-      if (seqRef.current <= MAX_STREAM_CARGOS) {
-        appendUniqueStreamCargo(null, null);
+      if (seqRef.current < MAX_STREAM_CARGOS) {
+        pushCargoRef.current(null, null);
       }
     }, 1000);
 
     return () => clearInterval(interval);
   }, [currentUser, isLiveStreamActive]);
+
+  const handleFilterResetStream = () => {
+    seqRef.current = 0;
+    setTotalGeneratedCount(0);
+    writeStorage(STORAGE_KEYS.SEQ, 0);
+    setCargos([]);
+    writeStorage(STORAGE_KEYS.CARGOS, []);
+    setIsLiveStreamActive(true);
+    toast.info('Filter bosildi: oqim 0 dan 2000 gacha boshlandi');
+  };
 
   const handleLoginSubmit = (e) => {
     e.preventDefault();
@@ -280,7 +292,6 @@ export function AppProvider({ children }) {
 
   const handleConfirmLogout = () => {
     setCurrentUser(null);
-    setSelectedCargoId(null);
     setIsLogoutModalOpen(false);
     setIsSidebarOpen(false);
     toast.info('Tizimdan chiqdingiz');
@@ -293,63 +304,108 @@ export function AppProvider({ children }) {
     setDeleteCandidate(null);
   };
 
-  const selectedCargo =
-    cargos.find((item) => item.id === selectedCargoId) || null;
-
-  const handleSelectCargo = (cargo) => {
-    setSelectedCargoId(cargo.id);
-    setChatInput('');
+  const handleDeleteStreamCargo = (cargoId) => {
+    const targetId = String(cargoId);
+    setCargos((prev) => {
+      const nextList = prev.filter((item) => String(item.id) !== targetId);
+      writeStorage(STORAGE_KEYS.CARGOS, nextList);
+      return nextList;
+    });
+    toast.info('Yuk o‘chirildi');
   };
 
-  const handleSendChatMessage = (e) => {
-    e.preventDefault();
-    if (!selectedCargo || !chatInput.trim()) return;
+  const handleSelectCargoToHistory = (cargo) => {
+    if (!cargo) return;
+    const targetId = String(cargo.id);
 
-    const text = chatInput.trim();
-    const userMsg = {
-      id: `u-${Date.now()}`,
-      sender: 'user',
-      text,
-      time: 'Hozir',
-    };
-    const replyMsg = {
-      id: `r-${Date.now() + 1}`,
-      sender: 'owner',
-      text: 'Xabaringiz qabul qilindi, yuk bo‘yicha aloqadamiz.',
-      time: 'Hozir',
+    const historyItem = {
+      ...cargo,
+      id: targetId,
+      status: cargo.status === 'Aloqada' ? 'Aloqada' : 'Kutilmoqda',
+      movedToHistoryAt: new Date().toLocaleString(),
+      handledBy: currentUser ? currentUser.fullName : 'Foydalanuvchi',
     };
 
-    setCargos((prev) =>
-      prev.map((c) =>
-        c.id === selectedCargo.id
-          ? {
-              ...c,
-              status: 'Gaplashmoqda',
-              messages: [...(c.messages || []), userMsg, replyMsg],
-            }
-          : c
-      )
-    );
-    setChatInput('');
-  };
+    setClosedCargos((prev) => {
+      const exists = prev.some((h) => String(h.id) === targetId);
+      const nextHistory = exists ? prev : [historyItem, ...prev];
+      writeStorage(STORAGE_KEYS.HISTORY, nextHistory);
+      return nextHistory;
+    });
 
-  const handleCloseCargoToHistory = (cargoToClose) => {
-    if (!cargoToClose) return;
+    setCargos((prev) => {
+      const nextCargos = prev.filter((item) => String(item.id) !== targetId);
+      writeStorage(STORAGE_KEYS.CARGOS, nextCargos);
+      return nextCargos;
+    });
 
-    const closedRecord = {
-      ...cargoToClose,
-      status: 'Yuk yopildi',
-      closedAt: new Date().toLocaleString(),
-      closedBy: currentUser ? currentUser.fullName : 'Foydalanuvchi',
-    };
-
-    setClosedCargos((prev) => [closedRecord, ...prev]);
-    setCargos((prev) => prev.filter((item) => item.id !== cargoToClose.id));
-    if (selectedCargoId === cargoToClose.id) {
-      setSelectedCargoId(null);
-    }
-    toast.success('Yuk yopildi va Tarix bo‘limiga o‘tkazildi');
+    toast.info('Yuk Tarixga o‘tkazildi');
     navigate('/history');
+  };
+
+  const handleCallInHistory = (cargoId) => {
+    const targetId = String(cargoId);
+    setClosedCargos((prev) => {
+      const nextHistory = prev.map((item) =>
+        String(item.id) === targetId && item.status !== 'Yuk yopildi'
+          ? {
+              ...item,
+              status: 'Aloqada',
+              calledAt: new Date().toLocaleString(),
+            }
+          : item
+      );
+      writeStorage(STORAGE_KEYS.HISTORY, nextHistory);
+      return nextHistory;
+    });
+    toast.info('Aloqada');
+  };
+
+  const handleFinishCargoInHistory = (cargoId) => {
+    const targetId = String(cargoId);
+    setClosedCargos((prev) => {
+      const nextHistory = prev.map((item) =>
+        String(item.id) === targetId
+          ? {
+              ...item,
+              status: 'Yuk yopildi',
+              closedAt: new Date().toLocaleString(),
+              closedBy: currentUser ? currentUser.fullName : 'Foydalanuvchi',
+            }
+          : item
+      );
+      writeStorage(STORAGE_KEYS.HISTORY, nextHistory);
+      return nextHistory;
+    });
+    toast.success('Yuk yopildi');
+  };
+
+  const handleDeleteHistoryItem = (cargoId) => {
+    const targetId = String(cargoId);
+    setClosedCargos((prev) => {
+      const nextHistory = prev.filter((item) => String(item.id) !== targetId);
+      writeStorage(STORAGE_KEYS.HISTORY, nextHistory);
+      return nextHistory;
+    });
+    toast.info('Yuk tarixdan o‘chirildi');
+  };
+
+  const handleStopHistoryItem = (cargoId) => {
+    const targetId = String(cargoId);
+    setClosedCargos((prev) => {
+      const nextHistory = prev.map((item) =>
+        String(item.id) === targetId && item.status !== 'Yuk yopildi'
+          ? {
+              ...item,
+              status: 'To‘xtatildi',
+              stoppedAt: new Date().toLocaleString(),
+            }
+          : item
+      );
+      writeStorage(STORAGE_KEYS.HISTORY, nextHistory);
+      return nextHistory;
+    });
+    toast.warn('Yuk to‘xtatildi');
   };
 
   const value = {
@@ -371,19 +427,16 @@ export function AppProvider({ children }) {
     isLiveStreamActive,
     setIsLiveStreamActive,
     onToggleLiveStream: () => setIsLiveStreamActive((prev) => !prev),
-    selectedCargo,
-    setSelectedCargoId,
-    onSelectCargo: handleSelectCargo,
-    chatInput,
-    setChatInput,
     currentUser,
     drivers,
     setDrivers,
     cargos,
     setCargos,
     closedCargos,
+    setClosedCargos,
     channels: telegramChannels,
     totalGeneratedCount,
+    maxStreamCount: MAX_STREAM_CARGOS,
     loginRole,
     setLoginRole,
     loginName,
@@ -397,8 +450,13 @@ export function AppProvider({ children }) {
     handleLoginSubmit,
     handleConfirmLogout,
     handleConfirmDeleteDriver,
-    handleSendChatMessage,
-    handleCloseCargoToHistory,
+    handleSelectCargoToHistory,
+    handleCallInHistory,
+    handleFinishCargoInHistory,
+    handleDeleteStreamCargo,
+    handleDeleteHistoryItem,
+    handleStopHistoryItem,
+    handleFilterResetStream,
     onPushChannelMessage: appendUniqueStreamCargo,
     onRequestDeleteDriver: (driver) => setDeleteCandidate(driver),
   };

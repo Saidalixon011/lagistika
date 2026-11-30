@@ -1,74 +1,86 @@
-export const telegramChannels = [
-  {
-    id: 'tg-list-1',
-    name: 'Telegram Papa #1 (Xalqaro Yuklar)',
-    handle: 'addlist/E9jzQchK60Y2ZjNi',
-    url: 'https://t.me/addlist/E9jzQchK60Y2ZjNi',
-    avatarText: 'P1',
-    unreadCount: 12,
-    time: 'Hozir',
-    lastMessage: 'Telegram kanal oqimi: Yevropa — MDH yuklari faol',
-  },
-  {
-    id: 'tg-list-2',
-    name: 'Telegram Papa #2 (Fura & Tent Birja)',
-    handle: 'addlist/8udTD2dLVkg0MjYy',
-    url: 'https://t.me/addlist/8udTD2dLVkg0MjYy',
-    avatarText: 'P2',
-    unreadCount: 9,
-    time: 'Hozir',
-    lastMessage: 'Telegram kanal oqimi: Turkiya — Markaziy Osiyo',
-  },
-  {
-    id: 'tg-list-3',
-    name: 'Telegram Papa #3 (Express Logistika)',
-    handle: 'addlist/ILdoxmzs1WE2NWIy',
-    url: 'https://t.me/addlist/ILdoxmzs1WE2NWIy',
-    avatarText: 'P3',
-    unreadCount: 14,
-    time: 'Hozir',
-    lastMessage: 'Telegram kanal oqimi: Xitoy — O‘zbekiston yo‘nalishlari',
-  },
-  {
-    id: 'tg-list-4',
-    name: 'Telegram Papa #4 (MDH & Eron Yuklar)',
-    handle: 'addlist/_i7riJupfo8wNmUy',
-    url: 'https://t.me/addlist/_i7riJupfo8wNmUy',
-    avatarText: 'P4',
-    unreadCount: 7,
-    time: 'Hozir',
-    lastMessage: 'Telegram kanal oqimi: Rossiya — Eron — O‘zbekiston',
-  },
-  {
-    id: 'tg-list-5',
-    name: 'Telegram Papa #5 (Global Transport)',
-    handle: 'addlist/cI22UnY_7a84ODI6',
-    url: 'https://t.me/addlist/cI22UnY_7a84ODI6',
-    avatarText: 'P5',
-    unreadCount: 11,
-    time: 'Hozir',
-    lastMessage: 'Telegram kanal oqimi: BAA — Yevropa — MDH',
-  },
+export const TELEGRAM_FOLDER_LINKS = [
+  'https://t.me/addlist/E9jzQchK60Y2ZjNi',
+  'https://t.me/addlist/8udTD2dLVkg0MjYy',
+  'https://t.me/addlist/ILdoxmzs1WE2NWIy',
+  'https://t.me/addlist/_i7riJupfo8wNmUy',
+  'https://t.me/addlist/cI22UnY_7a84ODI6',
 ];
 
-const COUNTRIES_CITIES = [
+const CHANNEL_TITLES = [
+  'Xalqaro Yuklar',
+  'Fura & Tent Birja',
+  'Express Logistika',
+  'MDH & Yevropa Yuk',
+  'Global Transport',
+  'Silk Road Cargo',
+  'EuroAsia Freight',
+  'TransLogistik Live',
+  'Tir & Refrijerator',
+  'MegaYuk Markazi',
+];
+
+const CHANNEL_CODES = [
+  'UZ-TR', 'UZ-RU', 'UZ-EU', 'UZ-CN', 'UZ-KZ',
+  'UZ-AE', 'UZ-IR', 'UZ-DE', 'UZ-PL', 'UZ-US',
+];
+
+export const telegramChannels = Array.from({ length: 520 }, (_, idx) => {
+  const num = idx + 1;
+  const folderUrl = TELEGRAM_FOLDER_LINKS[idx % TELEGRAM_FOLDER_LINKS.length];
+  const title = CHANNEL_TITLES[idx % CHANNEL_TITLES.length];
+  const code = CHANNEL_CODES[Math.floor(idx / 10) % CHANNEL_CODES.length];
+
+  return {
+    id: `tg-channel-${num}`,
+    number: num,
+    name: `@nexlog_${code.toLowerCase().replace('-', '_')}_${num} (${title})`,
+    handle: `nexlog_channel_${num}`,
+    url: folderUrl,
+    avatarText: `K${num}`,
+    unreadCount: (num % 19) + 1,
+    time: 'Hozir',
+    lastMessage: `${title} #${num} • Jonli yuk oqimi`,
+  };
+});
+
+export const WORLD_LOCATIONS = [
   { country: "O'zbekiston", region: 'Toshkent', city: 'Toshkent' },
   { country: "O'zbekiston", region: 'Samarqand', city: 'Samarqand' },
   { country: "O'zbekiston", region: 'Farg‘ona', city: 'Qo‘qon' },
   { country: "O'zbekiston", region: 'Andijon', city: 'Andijon' },
+  { country: "O'zbekiston", region: 'Buxoro', city: 'Buxoro' },
+  { country: 'Qozog‘iston', region: 'Olmaota', city: 'Olmaota' },
+  { country: 'Qozog‘iston', region: 'Ostona', city: 'Ostona' },
+  { country: 'Qozog‘iston', region: 'Turkiston', city: 'Chimkent' },
+  { country: 'Qirg‘iziston', region: 'Bishkek', city: 'Bishkek' },
+  { country: 'Tojikiston', region: 'Dushanbe', city: 'Dushanbe' },
   { country: 'Rossiya', region: 'Moskva', city: 'Moskva' },
+  { country: 'Rossiya', region: 'Sankt-Peterburg', city: 'Sankt-Peterburg' },
   { country: 'Rossiya', region: 'Tatariston', city: 'Qozon' },
   { country: 'Rossiya', region: 'Sverdlovsk', city: 'Yekaterinburg' },
+  { country: 'Belarus', region: 'Minsk', city: 'Minsk' },
+  { country: 'Ozarbayjon', region: 'Boku', city: 'Boku' },
+  { country: 'Gruziya', region: 'Tbilisi', city: 'Tbilisi' },
+  { country: 'Germaniya', region: 'Berlin', city: 'Berlin' },
+  { country: 'Germaniya', region: 'Gamburg', city: 'Gamburg' },
+  { country: 'Polsha', region: 'Mazoviya', city: 'Varshava' },
+  { country: 'Litva', region: 'Vilnyus', city: 'Vilnyus' },
+  { country: 'Italiya', region: 'Lombardiya', city: 'Milan' },
+  { country: 'Fransiya', region: 'Il-de-Frans', city: 'Parij' },
+  { country: 'Niderlandiya', region: 'Rotterdam', city: 'Rotterdam' },
   { country: 'Turkiya', region: 'Istanbul', city: 'Istanbul' },
   { country: 'Turkiya', region: 'Bursa', city: 'Bursa' },
+  { country: 'Turkiya', region: 'Mersin', city: 'Mersin' },
+  { country: 'BAA', region: 'Dubay', city: 'Dubay' },
+  { country: 'Saudiya Arabistoni', region: 'Ar-Riyod', city: 'Ar-Riyod' },
+  { country: 'Eron', region: 'Tehron', city: 'Tehron' },
   { country: 'Xitoy', region: 'Shinjon', city: 'Urumchi' },
   { country: 'Xitoy', region: 'Guandun', city: 'Guanchjou' },
-  { country: 'Qozog‘iston', region: 'Olmaota', city: 'Olmaota' },
-  { country: 'Qozog‘iston', region: 'Turkiston', city: 'Chimkent' },
-  { country: 'Germaniya', region: 'Berlin', city: 'Berlin' },
-  { country: 'Polsha', region: 'Mazoviya', city: 'Varshava' },
-  { country: 'Eron', region: 'Tehron', city: 'Tehron' },
-  { country: 'BAA', region: 'Dubay', city: 'Dubay' },
+  { country: 'Xitoy', region: 'Shanxay', city: 'Shanxay' },
+  { country: 'Janubiy Koreya', region: 'Seul', city: 'Seul' },
+  { country: 'Yaponiya', region: 'Tokio', city: 'Tokio' },
+  { country: 'AQSH', region: 'Nyu-York', city: 'Nyu-York' },
+  { country: 'Kanada', region: 'Ontario', city: 'Toronto' },
 ];
 
 const CARGO_TYPES = [
@@ -88,26 +100,28 @@ const TRANSPORTS = ['Fura', 'Tent', 'Refrijerator', 'Konteyner', 'Bort'];
 
 const OPERATORS = [
   '90', '91', '93', '94', '95', '97', '98', '99',
-  '88', '77', '71', '50', '33', '20',
+  '88', '87', '77', '71', '55', '50', '33', '20',
 ];
 
-export function generateUniqueTelegramCargo(sequenceNumber) {
+export function generateUniqueTelegramCargo(sequenceNumber, forcedChannelId = null) {
   const safeIndex = Math.max(1, Number(sequenceNumber) || 1);
-  const channel = telegramChannels[safeIndex % telegramChannels.length];
+  const channel =
+    telegramChannels.find((c) => c.id === forcedChannelId) ||
+    telegramChannels[(safeIndex - 1) % telegramChannels.length];
 
   const fromIdx =
-    (safeIndex * 3 + Math.floor(safeIndex / 7)) % COUNTRIES_CITIES.length;
-  let toIdx = (safeIndex * 5 + 2) % COUNTRIES_CITIES.length;
+    (safeIndex * 7 + Math.floor(safeIndex / 9)) % WORLD_LOCATIONS.length;
+  let toIdx = (safeIndex * 13 + 4) % WORLD_LOCATIONS.length;
   if (toIdx === fromIdx) {
-    toIdx = (fromIdx + 1) % COUNTRIES_CITIES.length;
+    toIdx = (fromIdx + 1) % WORLD_LOCATIONS.length;
   }
 
-  const from = COUNTRIES_CITIES[fromIdx];
-  const to = COUNTRIES_CITIES[toIdx];
+  const from = WORLD_LOCATIONS[fromIdx];
+  const to = WORLD_LOCATIONS[toIdx];
   const cargoType = CARGO_TYPES[(safeIndex * 7) % CARGO_TYPES.length];
   const transportType = TRANSPORTS[(safeIndex * 11) % TRANSPORTS.length];
   const weightTons = 5 + ((safeIndex * 13) % 21);
-  const priceUsd = 1800 + ((safeIndex * 197) % 6200);
+  const priceValue = 1600 + ((safeIndex * 197) % 7400);
   const op = OPERATORS[safeIndex % OPERATORS.length];
   const p1 = String(100 + ((safeIndex * 37) % 899)).padStart(3, '0');
   const p2 = String(10 + ((safeIndex * 23) % 89)).padStart(2, '0');
@@ -129,27 +143,20 @@ export function generateUniqueTelegramCargo(sequenceNumber) {
     cargoType,
     weight: `${weightTons} tonna`,
     transportType,
-    price: `$${priceUsd.toLocaleString('en-US')}`,
+    priceValue,
+    price: `$${priceValue.toLocaleString('en-US')}`,
     status: 'Yangi',
-    timeAgo: 'Hozir (1s)',
+    timeAgo: 'Hozir (Telegram)',
     phone: `+998 ${op} ${p1} ${p2} ${p3}`,
     messages: [
       {
         id: `m-${safeIndex}-1`,
         sender: 'owner',
-        text: `Telegram kanal xabari #${safeIndex}: ${from.country} (${from.city}) -> ${to.country} (${to.city}). Yuk: ${cargoType}, ${weightTons}t, ${transportType}. Narx: $${priceUsd.toLocaleString('en-US')}.`,
+        text: `${channel.name} #${safeIndex}: ${from.country} (${from.city}) → ${to.country} (${to.city}). Yuk: ${cargoType}, ${weightTons}t, ${transportType}. Narx: $${priceValue.toLocaleString('en-US')}.`,
         time: 'Hozir',
       },
     ],
   };
-}
-
-export function buildInitialTelegramCargos(count = 24) {
-  const list = [];
-  for (let i = count; i >= 1; i -= 1) {
-    list.push(generateUniqueTelegramCargo(i));
-  }
-  return list;
 }
 
 export const driversData = [
